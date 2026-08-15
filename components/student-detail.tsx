@@ -1,24 +1,61 @@
 import {
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  Alert,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { Student } from "../data/students";
 
-interface StudentDetailProps {
+interface StudentDetailPropsV2 {
   student: Student;
   onClose: () => void;
+  onEdit?: () => void;
+  onDelete?: () => void;
 }
 
 export default function StudentDetail({
   student,
   onClose,
-}: StudentDetailProps) {
+  onEdit,
+  onDelete,
+}: StudentDetailPropsV2) {
   return (
     <View style={styles.container}>
         <TouchableOpacity onPress={onClose} style={styles.backButton}>
   <Text style={styles.backButtonText}>← Back</Text>
+</TouchableOpacity>
+
+<TouchableOpacity
+  onPress={onEdit}
+  style={styles.editButton}
+  disabled={!onEdit}
+>
+  <Text style={styles.editButtonText}>✎ Edit Student</Text>
+</TouchableOpacity>
+
+<TouchableOpacity
+  onPress={() => {
+  Alert.alert(
+    "Delete Student",
+    `Are you sure you want to delete ${student.name}?`,
+    [
+      {
+        text: "Cancel",
+        style: "cancel",
+      },
+      {
+        text: "Delete",
+        style: "destructive",
+        onPress: onDelete,
+      },
+    ]
+  );
+}}
+  style={styles.deleteButton}
+  disabled={!onDelete}
+>
+  <Text style={styles.deleteButtonText}>Delete Student</Text>
 </TouchableOpacity>
       <Text style={styles.name}>{student.name}</Text>
 
@@ -135,5 +172,32 @@ backButtonText: {
   fontSize: 16,
   fontWeight: "600",
   color: "#0F766E",
+},
+
+editButton: {
+  alignSelf: "flex-start",
+  marginBottom: 16,
+  paddingHorizontal: 12,
+  paddingVertical: 8,
+  borderRadius: 8,
+  backgroundColor: "#EFF6FF",
+},
+
+editButtonText: {
+  fontSize: 14,
+  fontWeight: "600",
+  color: "#1D4ED8",
+},
+
+deleteButton: {
+  marginTop: 10,
+  paddingVertical: 10,
+  alignItems: "center",
+},
+
+deleteButtonText: {
+  fontSize: 14,
+  fontWeight: "600",
+  color: "#DC2626",
 },
 });

@@ -9,10 +9,13 @@ import {
 } from "react-native";
 
 import FormField from "./form-field";
+import { Student } from "../data/students";
+
 
 interface AddStudentFormProps {
-  onSubmitSuccess: (student: any) => void;
+  onSubmitSuccess: (student: Student) => void;
   onCancel: () => void;
+  studentToEdit?: Student;
 }
 
 interface FormData {
@@ -72,16 +75,17 @@ if (data.email.trim().length === 0) {
 export default function AddStudentForm({
   onSubmitSuccess,
   onCancel,
+  studentToEdit,
 }: AddStudentFormProps) {
-  const [formData, setFormData] = useState<FormData>({
-  name: "",
-  studentId: "",
-  department: "",
+  
+const [formData, setFormData] = useState<FormData>({
+  name: studentToEdit?.name ?? "",
+  studentId: studentToEdit?.studentId ?? "",
+  department: studentToEdit?.department ?? "",
   email: "",
-  bio: "",
-  skillsText: "",
+  bio: studentToEdit?.bio ?? "",
+  skillsText: studentToEdit?.skills.join(", ") ?? "",
 });
-
   const [errors, setErrors] = useState<{
     name?: string;
     studentId?: string;

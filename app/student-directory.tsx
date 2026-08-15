@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import React, { useEffect, useRef, useState } from "react";
 import {
   FlatList,
   Pressable,
@@ -7,17 +8,47 @@ import {
   TextInput,
   View,
 } from "react-native";
-import StudentItem from "../../components/StudentItem";
-import StudentDetail from "../../components/student-detail";
-import { Student, students } from "../../data/students";
+import StudentItem from "../components/StudentItem";
 import AddStudentForm from "../components/add-student-form";
+import StudentDetail from "../components/student-detail";
+import { Student, students } from "../data/students";
 
 export default function HomeScreen() {
 
   const [searchQuery, setSearchQuery] = useState("");
 
   const [studentList, setStudentList] = useState<Student[]>(students);
+  const hasLoadedStudents = useRef(false);
 
+  useEffect(() => {
+  const loadStudents = async () => {
+    try {
+      const savedStudents = await AsyncStorage.getItem("studentList");
+
+      if (savedStudents) {
+        setStudentList(JSON.parse(savedStudents));
+      }
+    } catch (error) {
+      console.log("Failed to load students:", error);
+    }
+  };
+
+  loadStudents().finally(() => {
+  hasLoadedStudents.current = true;
+});
+}, []);
+useEffect(() => {
+  if (!hasLoadedStudents.current) {
+    return;
+  }
+
+  AsyncStorage.setItem(
+    "studentList",
+    JSON.stringify(studentList)
+  ).catch((error) => {
+    console.log("Failed to save students:", error);
+  });
+}, [studentList]);
   const [showForm, setShowForm] = useState(false);
 
   const [selectedStudent, setSelectedStudent] = useState<
@@ -34,6 +65,25 @@ const filteredStudents = studentList.filter((student) => {
   );
 });
 
+const handleStudentDeleted = async (studentId: string) => {
+  try {
+    const updatedStudents = studentList.filter(
+      (student) => student.studentId !== studentId
+    );
+
+    setStudentList(updatedStudents);
+
+    await AsyncStorage.setItem(
+      "studentList",
+      JSON.stringify(updatedStudents)
+    );
+
+    setSelectedStudent(null);
+  } catch (error) {
+    console.log("Failed to delete student:", error);
+  }
+};
+
 const handleStudentAdded = (newStudent: Student) => {
   setStudentList((prev) => [...prev, newStudent]);
   setShowForm(false);
@@ -49,9 +99,13 @@ if (showForm) {
 if (selectedStudent) {
   return (
     <StudentDetail
-      student={selectedStudent}
-      onClose={() => setSelectedStudent(null)}
-    />
+  student={selectedStudent}
+  onClose={() => setSelectedStudent(null)}
+  onEdit={() => {
+    setShowForm(true);
+  }}
+  onDelete={() => handleStudentDeleted(selectedStudent.studentId)}
+/>
   );
 }
   return (
